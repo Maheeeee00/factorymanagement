@@ -168,9 +168,9 @@ function AdjustModal({ adjust, onClose, onSave }) {
           <div><p className="text-xs text-slate-500">After</p><p className={`font-display text-lg font-extrabold ${after < item.min ? 'text-amber-600' : ''}`}>{fmtQty(Math.max(0, after))}</p></div>
         </div>
         <Field label={`Quantity (${item.unit})`}><input autoFocus required type="number" step="any" min="0.01" max={dir < 0 ? item.qty : undefined} className="input py-3 text-lg" value={qty} onChange={(e) => setQty(e.target.value)} /></Field>
-        <Field label="Reason">
+        <div role="group" aria-label="Reason"><span className="label">Reason</span>
           <div className="flex flex-wrap gap-2">{reasons.map((r) => <button type="button" key={r} onClick={() => setReason(r)} className={`rounded-lg px-3 py-1.5 text-sm font-semibold ring-1 ${(reason || reasons[0]) === r ? 'bg-brand-50 text-brand-700 ring-brand-400' : 'ring-slate-200 hover:bg-slate-50'}`}>{r}</button>)}</div>
-        </Field>
+        </div>
         {dir < 0 && n > item.qty && <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">You can't remove more than what's in stock.</p>}
         <button disabled={!n || (dir < 0 && n > item.qty)} className={`btn w-full py-3 text-white ${dir > 0 ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'}`}>{dir > 0 ? <ArrowDownToLine className="h-4 w-4" /> : <ArrowUpFromLine className="h-4 w-4" />}{dir > 0 ? 'Add to stock' : 'Remove from stock'}</button>
       </form>

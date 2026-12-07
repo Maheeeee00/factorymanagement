@@ -10,6 +10,7 @@ import Products from './pages/Products'
 import Orders from './pages/Orders'
 import History from './pages/History'
 import Settings from './pages/Settings'
+import Payroll from './pages/Payroll'
 import { Toaster } from './components/ui'
 
 export default function App() {
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="inventory" element={<Inventory />} />
           <Route path="products" element={<Products />} />
           <Route path="orders" element={<Orders />} />
+          <Route path="payroll" element={<Payroll />} />
           <Route path="history" element={<History />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />

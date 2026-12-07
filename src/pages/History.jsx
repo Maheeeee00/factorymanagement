@@ -5,7 +5,7 @@ import { useStore, fmtQty, toCSV, download } from '../lib/store'
 import { PageHead, Empty } from '../components/ui'
 import { KIND_ICON } from './Dashboard'
 
-const KINDS = [['all', 'All activity'], ['stock_in', 'Stock in'], ['stock_out', 'Stock out'], ['production', 'Production'], ['order', 'Orders'], ['edit', 'Changes']]
+const KINDS = [['all', 'All activity'], ['stock_in', 'Stock in'], ['stock_out', 'Stock out'], ['production', 'Production'], ['order', 'Orders'], ['payroll', 'Payroll'], ['edit', 'Changes']]
 const RANGES = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['all', 'All time']]
 const DAY = 86400000
 

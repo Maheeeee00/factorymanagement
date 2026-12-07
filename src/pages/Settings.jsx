@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Settings as SettingsIcon, Building2, Users, Truck, Database, Save, Plus, Pencil, Trash2, Download, Upload, RotateCcw, Bell, Receipt, Info } from 'lucide-react'
+import { Wallet, Settings as SettingsIcon, Building2, Users, Truck, Database, Save, Plus, Pencil, Trash2, Download, Upload, RotateCcw, Bell, Receipt, Info } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { PageHead, Toggle, Modal, Field, ConfirmButton, toast } from '../components/ui'
 
@@ -42,7 +42,7 @@ function Company() {
   const { state, dispatch } = useStore()
   const [f, setF] = useState(state.settings)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
-  const save = () => { dispatch({ type: 'SETTINGS', patch: { ...f, taxRate: +f.taxRate } }); toast('Settings saved') }
+  const save = () => { dispatch({ type: 'SETTINGS', patch: { ...f, taxRate: +f.taxRate, workingDays: Math.max(1, +f.workingDays || 26), overtimeRate: +f.overtimeRate || 0 } }); toast('Settings saved') }
   return (
     <>
       <Card icon={Building2} title="Company profile" sub="Shown in the sidebar and on order documents">
@@ -60,6 +60,12 @@ function Company() {
           <Field label="Sales tax (%)"><input type="number" min="0" className="input" value={f.taxRate} onChange={set('taxRate')} /></Field>
           <Field label="Sales order prefix"><input className="input" value={f.orderPrefix} onChange={set('orderPrefix')} /></Field>
           <Field label="Purchase order prefix"><input className="input" value={f.purchasePrefix} onChange={set('purchasePrefix')} /></Field>
+        </div>
+      </Card>
+      <Card icon={Wallet} title="Payroll" sub="Used to calculate salaries, absences and overtime">
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Working days per month"><input type="number" min="1" max="31" className="input" value={f.workingDays} onChange={set('workingDays')} /></Field>
+          <Field label={`Overtime rate per hour (${f.currency})`}><input type="number" min="0" className="input" value={f.overtimeRate} onChange={set('overtimeRate')} /></Field>
         </div>
       </Card>
       <Card icon={Bell} title="Notifications">

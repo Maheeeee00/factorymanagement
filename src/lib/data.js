@@ -12,6 +12,8 @@ export const DEFAULT_SETTINGS = {
   orderPrefix: 'SO',
   purchasePrefix: 'PO',
   lang: 'en',
+  workingDays: 26,
+  overtimeRate: 250,
 }
 
 export const MATERIAL_CATEGORIES = ['Grain', 'Bags', 'Consumables']
@@ -132,4 +134,48 @@ export function buildSeed() {
 
   history.sort((a, b) => b.at - a.at)
   return { orders, history, nextSO: so, nextPO: po, nextH: h }
+}
+
+// ---------- Payroll ----------
+export const DEPARTMENTS = ['Production', 'Packing', 'Store', 'Office', 'Transport', 'Security']
+
+export const EMPLOYEES = [
+  { id: 'e1', code: 'EMP-001', name: 'Muhammad Aslam', department: 'Production', designation: 'Mill Supervisor', payType: 'monthly', salary: 85000, phone: '0300-1234501', cnic: '35202-1111111-1', joinDate: '2019-03-01', advanceBalance: 0, installment: 0, active: true },
+  { id: 'e2', code: 'EMP-002', name: 'Rashid Mehmood', department: 'Production', designation: 'Miller (Operator)', payType: 'monthly', salary: 55000, phone: '0301-1234502', cnic: '35202-2222222-2', joinDate: '2020-07-15', advanceBalance: 20000, installment: 5000, active: true },
+  { id: 'e3', code: 'EMP-003', name: 'Tariq Hussain', department: 'Production', designation: 'Machine Operator', payType: 'monthly', salary: 48000, phone: '0302-1234503', cnic: '35202-3333333-3', joinDate: '2021-01-10', advanceBalance: 0, installment: 0, active: true },
+  { id: 'e4', code: 'EMP-004', name: 'Imran Ali', department: 'Packing', designation: 'Packing Incharge', payType: 'monthly', salary: 50000, phone: '0303-1234504', cnic: '35202-4444444-4', joinDate: '2021-05-20', advanceBalance: 10000, installment: 2500, active: true },
+  { id: 'e5', code: 'EMP-005', name: 'Shahid Iqbal', department: 'Packing', designation: 'Packer', payType: 'daily', salary: 1600, phone: '0304-1234505', cnic: '35202-5555555-5', joinDate: '2022-02-01', advanceBalance: 0, installment: 0, active: true },
+  { id: 'e6', code: 'EMP-006', name: 'Nadeem Akhtar', department: 'Packing', designation: 'Packer', payType: 'daily', salary: 1600, phone: '0305-1234506', cnic: '35202-6666666-6', joinDate: '2022-09-12', advanceBalance: 4000, installment: 2000, active: true },
+  { id: 'e7', code: 'EMP-007', name: 'Zulfiqar Ahmed', department: 'Packing', designation: 'Loader', payType: 'daily', salary: 1500, phone: '0306-1234507', cnic: '35202-7777777-7', joinDate: '2023-04-03', advanceBalance: 0, installment: 0, active: true },
+  { id: 'e8', code: 'EMP-008', name: 'Kamran Shah', department: 'Store', designation: 'Store Keeper', payType: 'monthly', salary: 52000, phone: '0307-1234508', cnic: '35202-8888888-8', joinDate: '2020-11-01', advanceBalance: 0, installment: 0, active: true },
+  { id: 'e9', code: 'EMP-009', name: 'Asma Bibi', department: 'Office', designation: 'Accountant', payType: 'monthly', salary: 65000, phone: '0308-1234509', cnic: '35202-9999999-9', joinDate: '2021-08-16', advanceBalance: 0, installment: 0, active: true },
+  { id: 'e10', code: 'EMP-010', name: 'Waqas Javed', department: 'Transport', designation: 'Truck Driver', payType: 'monthly', salary: 47000, phone: '0309-1234510', cnic: '35202-1212121-0', joinDate: '2022-06-01', advanceBalance: 15000, installment: 5000, active: true },
+  { id: 'e11', code: 'EMP-011', name: 'Ghulam Rasool', department: 'Security', designation: 'Security Guard', payType: 'monthly', salary: 40000, phone: '0310-1234511', cnic: '35202-1313131-1', joinDate: '2020-01-05', advanceBalance: 0, installment: 0, active: true },
+  { id: 'e12', code: 'EMP-012', name: 'Sajid Mahmood', department: 'Security', designation: 'Security Guard', payType: 'monthly', salary: 40000, phone: '0311-1234512', cnic: '35202-1414141-2', joinDate: '2023-10-01', advanceBalance: 0, installment: 0, active: true },
+]
+
+export const monthKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+export const shiftMonth = (key, by) => { const [y, m] = key.split('-').map(Number); return monthKey(new Date(y, m - 1 + by, 1)) }
+
+// Two past months already paid, current month in progress.
+export function buildPayrollSeed() {
+  const cur = monthKey()
+  const payroll = {}
+  const r = rng(11)
+  for (const [k, paid] of [[shiftMonth(cur, -2), true], [shiftMonth(cur, -1), true], [cur, false]]) {
+    payroll[k] = {}
+    EMPLOYEES.forEach((e) => {
+      payroll[k][e.id] = {
+        absentDays: r() < 0.35 ? 1 + Math.floor(r() * 3) : 0,
+        overtimeHours: e.department === 'Production' || e.department === 'Packing' ? Math.floor(r() * 5) * 4 : 0,
+        bonus: 0,
+        advanceDeduction: Math.min(e.installment, e.advanceBalance),
+        otherDeduction: 0,
+        status: paid ? 'paid' : 'pending',
+        method: paid ? (e.payType === 'daily' ? 'Cash' : 'Bank transfer') : '',
+        paidAt: paid ? new Date(+k.slice(0, 4), +k.slice(5) , 1, 11).getTime() : null,
+      }
+    })
+  }
+  return payroll
 }

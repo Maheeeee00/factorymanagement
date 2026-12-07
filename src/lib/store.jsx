@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react'
-import { DEFAULT_SETTINGS, MATERIALS, PRODUCTS, CUSTOMERS, SUPPLIERS, USERS, MATERIAL_CATEGORIES, PRODUCT_CATEGORIES, buildSeed } from './data'
+import { DEFAULT_SETTINGS, MATERIALS, PRODUCTS, CUSTOMERS, SUPPLIERS, USERS, MATERIAL_CATEGORIES, PRODUCT_CATEGORIES, buildSeed, EMPLOYEES, DEPARTMENTS, buildPayrollSeed } from './data'
 
 // All data is kept in the browser (localStorage), so the demo runs on Vercel with no backend.
 // Every change that touches stock writes an entry to `history` (the audit trail).
@@ -19,6 +19,10 @@ export function initialState() {
     customers: CUSTOMERS,
     suppliers: SUPPLIERS,
     users: USERS,
+    employees: EMPLOYEES,
+    departments: DEPARTMENTS,
+    payroll: buildPayrollSeed(),
+    advances: [],
     orders: seed.orders,
     history: seed.history,
     nextSO: seed.nextSO,
@@ -29,7 +33,15 @@ export function initialState() {
 }
 
 function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw) } catch (e) { /* ignore */ }
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw) {
+      // fill in anything added in newer versions (e.g. payroll) without losing saved data
+      const saved = JSON.parse(raw)
+      const fresh = initialState()
+      return { ...fresh, ...saved, settings: { ...fresh.settings, ...saved.settings } }
+    }
+  } catch (e) { /* ignore */ }
   return initialState()
 }
 
@@ -142,6 +154,65 @@ function reducer(state, a) {
       return next
     }
 
+    // ---------- payroll ----------
+    case 'SAVE_EMPLOYEE': {
+      const exists = state.employees.some((x) => x.id === a.item.id)
+      const n = state.employees.length + 1
+      const item = exists ? a.item : { advanceBalance: 0, installment: 0, active: true, ...a.item, id: uid('e'), code: a.item.code || `EMP-${String(n).padStart(3, '0')}` }
+      return {
+        ...state,
+        employees: exists ? state.employees.map((x) => (x.id === item.id ? item : x)) : [...state.employees, item],
+        ...addHistory(state, { kind: 'payroll', action: exists ? 'Employee updated' : 'Employee added', ref: item.code, item: item.name, detail: `${item.designation || ''} · ${item.department}` }),
+      }
+    }
+    case 'DELETE_EMPLOYEE': {
+      const e = state.employees.find((x) => x.id === a.id)
+      return { ...state, employees: state.employees.filter((x) => x.id !== a.id), ...addHistory(state, { kind: 'payroll', action: 'Employee removed', ref: e?.code, item: e?.name, detail: 'Removed from payroll' }) }
+    }
+    case 'SET_PAY': {
+      // a.month, a.id, a.patch
+      const month = { ...(state.payroll[a.month] || {}) }
+      month[a.id] = { ...payRecord(state, a.month, a.id), ...a.patch }
+      return { ...state, payroll: { ...state.payroll, [a.month]: month } }
+    }
+    case 'PAY_SALARY': {
+      // a.month, a.ids, a.method
+      let next = state
+      const month = { ...(state.payroll[a.month] || {}) }
+      let employees = state.employees
+      a.ids.forEach((id) => {
+        const rec = payRecord(state, a.month, id)
+        if (rec.status === 'paid') return
+        const emp = state.employees.find((x) => x.id === id)
+        if (!emp) return
+        const pay = calcPay(emp, rec, state.settings)
+        month[id] = { ...rec, status: 'paid', method: a.method, paidAt: Date.now() }
+        employees = employees.map((x) => (x.id === id ? { ...x, advanceBalance: Math.max(0, (x.advanceBalance || 0) - (rec.advanceDeduction || 0)) } : x))
+        next = { ...next, ...addHistory(next, { kind: 'payroll', action: 'Salary paid', ref: emp.code, item: emp.name, detail: `${monthLabel(a.month)} · ${state.settings.currency} ${Math.round(pay.net).toLocaleString()} · ${a.method}` }) }
+      })
+      return { ...next, employees, payroll: { ...state.payroll, [a.month]: month } }
+    }
+    case 'UNDO_PAY': {
+      const rec = payRecord(state, a.month, a.id)
+      const emp = state.employees.find((x) => x.id === a.id)
+      return {
+        ...state,
+        payroll: { ...state.payroll, [a.month]: { ...(state.payroll[a.month] || {}), [a.id]: { ...rec, status: 'pending', paidAt: null, method: '' } } },
+        employees: state.employees.map((x) => (x.id === a.id ? { ...x, advanceBalance: (x.advanceBalance || 0) + (rec.advanceDeduction || 0) } : x)),
+        ...addHistory(state, { kind: 'payroll', action: 'Payment reversed', ref: emp?.code, item: emp?.name, detail: monthLabel(a.month) }),
+      }
+    }
+    case 'GIVE_ADVANCE': {
+      const emp = state.employees.find((x) => x.id === a.id)
+      if (!emp) return state
+      return {
+        ...state,
+        employees: state.employees.map((x) => (x.id === a.id ? { ...x, advanceBalance: (x.advanceBalance || 0) + a.amount, installment: a.installment ?? x.installment } : x)),
+        advances: [{ id: uid('adv'), emp: a.id, amount: a.amount, note: a.note, at: Date.now() }, ...(state.advances || [])],
+        ...addHistory(state, { kind: 'payroll', action: 'Advance given', ref: emp.code, item: emp.name, detail: `${state.settings.currency} ${a.amount.toLocaleString()}${a.note ? ` · ${a.note}` : ''}` }),
+      }
+    }
+
     case 'SAVE_PARTY': {
       const key = a.kind === 'customer' ? 'customers' : 'suppliers'
       const exists = state[key].some((x) => x.id === a.item.id)
@@ -231,4 +302,33 @@ export function download(name, text, type = 'text/csv') {
   a.href = URL.createObjectURL(new Blob([text], { type }))
   a.download = name
   a.click()
+}
+
+// ---------- payroll helpers ----------
+export function monthLabel(key) {
+  const [y, m] = key.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+}
+
+export function payRecord(state, month, empId) {
+  const emp = state.employees.find((x) => x.id === empId)
+  const saved = state.payroll?.[month]?.[empId]
+  return {
+    absentDays: 0, overtimeHours: 0, bonus: 0, otherDeduction: 0, status: 'pending', method: '', paidAt: null,
+    advanceDeduction: emp ? Math.min(emp.installment || 0, emp.advanceBalance || 0) : 0,
+    ...saved,
+  }
+}
+
+// Monthly staff: salary minus per-day cut for absences. Daily-wage staff: wage × days worked.
+export function calcPay(emp, rec, settings) {
+  const days = settings.workingDays || 26
+  const absent = Math.min(days, rec.absentDays || 0)
+  const base = emp.payType === 'daily' ? emp.salary * days : emp.salary
+  const perDay = emp.payType === 'daily' ? emp.salary : emp.salary / days
+  const absentCut = perDay * absent
+  const overtime = (rec.overtimeHours || 0) * (settings.overtimeRate || 0)
+  const gross = base - absentCut + overtime + (rec.bonus || 0)
+  const deductions = (rec.advanceDeduction || 0) + (rec.otherDeduction || 0)
+  return { base, perDay, absentCut, overtime, bonus: rec.bonus || 0, gross, deductions, net: Math.max(0, gross - deductions), daysWorked: days - absent }
 }

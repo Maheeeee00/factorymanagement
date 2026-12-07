@@ -53,3 +53,10 @@ html[dir='rtl'] .th { text-align: right; }
 html[dir='rtl'] .th.text-right { text-align: left; }
 html[dir='rtl'] input, html[dir='rtl'] select { text-align: right; }
 html[dir='rtl'] .font-mono { direction: ltr; unicode-bidi: isolate; }
+
+@media print {
+  body * { visibility: hidden; }
+  #payslip, #payslip * { visibility: visible; }
+  #payslip { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; }
+  #payslip, #payslip * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

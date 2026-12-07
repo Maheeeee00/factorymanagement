@@ -15,12 +15,17 @@ Built with **React 18 + Vite + Tailwind CSS + Recharts**. Demo data is stored in
 | **Inventory** | Raw materials and finished goods, stock level bars, low-stock filter, **stock in/out with reasons**, add/edit/delete materials, CSV export |
 | **Products** | Product catalogue with **bill of materials (BOM)**, unit cost and margin, "can make N more", **Produce** (deducts materials, adds finished stock) |
 | **Orders** | **Sales orders** (Pending → In production → Ready → Dispatched → Delivered) and **purchase orders** (Draft → Ordered → Received). Dispatch deducts stock; receiving adds stock; blocks dispatch if stock is short |
+| **Payroll** | Employees (monthly salary or daily wage), monthly payroll with absences, overtime, bonus and deductions, **salary advances (peshgi) with monthly installments**, pay one/selected/all with payment method, printable **payslips**, undo payment |
 | **History** | Complete audit trail: stock in/out, production, orders and edits, filtered by type, date range and user, with search and CSV export |
-| **Settings** | Company profile, currency, tax, order prefixes, low-stock alerts, customers and suppliers, users and roles, **backup/restore (JSON)**, reset demo |
+| **Settings** | Company profile, currency, tax, order prefixes, payroll working days and overtime rate, low-stock alerts, customers and suppliers, users and roles, **backup/restore (JSON)**, reset demo |
 
 The demo is set up as a flour mill with four product categories (**Atta, Maida, Fine, Chokar**) in bag sizes: Atta 10/15/20/79 kg, Maida 10/50/80 kg, Fine 80 kg, Chokar 50 kg. Raw materials are wheat, PP bags, stitching thread and diesel. The company name and all prices are sample values; change them in Settings and Products.
 
 ---
+
+## 🌐 English / Urdu
+
+Use the **EN | اردو** switch in the top bar (or on the login page). Urdu mode translates every screen and switches to a right-to-left layout. Translations are in `src/lib/i18n.js` (English → Urdu).
 
 ## 🚀 Run locally
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Boxes, Package, ClipboardList, History, Settings, LogOut, Menu, X, Bell, Search, AlertTriangle } from 'lucide-react'
+import { LayoutDashboard, Boxes, Package, ClipboardList, History, Settings, LogOut, Menu, X, Bell, Search, AlertTriangle , Wallet } from 'lucide-react'
 import { useStore, timeAgo } from '../lib/store'
 import { Logo, LangToggle } from '../components/ui'
 
@@ -9,6 +9,7 @@ const NAV = [
   ['Inventory', '/inventory', Boxes],
   ['Products', '/products', Package],
   ['Orders', '/orders', ClipboardList],
+  ['Payroll', '/payroll', Wallet],
   ['History', '/history', History],
   ['Settings', '/settings', Settings],
 ]

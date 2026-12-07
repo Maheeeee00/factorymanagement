@@ -7,7 +7,7 @@ import { PageHead, StatusBadge, CountUp } from '../components/ui'
 const DAY = 86400000
 const COLORS = ['#f59e0b', '#8b5cf6', '#0ea5e9', '#ec4899', '#10b981', '#f43f5e']
 const BAR_COLORS = ['#2550eb', '#7c3aed', '#db2777', '#f97316', '#eab308', '#10b981', '#06b6d4', '#6366f1']
-export const KIND_ICON = { stock_in: [ArrowDownToLine, 'bg-emerald-50 text-emerald-600'], stock_out: [ArrowUpFromLine, 'bg-rose-50 text-rose-600'], production: [Hammer, 'bg-amber-50 text-amber-600'], order: [FileText, 'bg-brand-50 text-brand-600'], edit: [Pencil, 'bg-slate-100 text-slate-600'] }
+export const KIND_ICON = { stock_in: [ArrowDownToLine, 'bg-emerald-50 text-emerald-600'], stock_out: [ArrowUpFromLine, 'bg-rose-50 text-rose-600'], production: [Hammer, 'bg-amber-50 text-amber-600'], order: [FileText, 'bg-brand-50 text-brand-600'], edit: [Pencil, 'bg-slate-100 text-slate-600'], payroll: [Wallet, 'bg-pink-50 text-pink-600'] }
 
 export default function Dashboard() {
   const { state } = useStore()

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { STATUS_CLS, STATUS_LABEL, useStore } from '../lib/store'
 
@@ -31,7 +32,8 @@ export function Modal({ open, onClose, title, children, wide = false }) {
     return () => window.removeEventListener('keydown', k)
   }, [open, onClose])
   if (!open) return null
-  return (
+  // Rendered at the top of the page so it is never trapped inside an animated container.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-ink-900/50 backdrop-blur-sm" onClick={onClose} />
       <div className={`relative max-h-[92vh] w-full animate-fadeUp overflow-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}>
@@ -42,7 +44,9 @@ export function Modal({ open, onClose, title, children, wide = false }) {
         </div>
         <div className="p-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
+
   )
 }
 
@@ -71,6 +75,7 @@ export const TONES = {
   purple: 'from-violet-600 via-fuchsia-600 to-pink-500',
   sky: 'from-sky-500 via-blue-600 to-indigo-600',
   slate: 'from-slate-700 via-indigo-700 to-brand-600',
+  pink: 'from-rose-500 via-pink-500 to-fuchsia-600',
 }
 
 export function PageHead({ title, sub, children, tone = 'blue', icon: Icon, stats }) {
@@ -87,7 +92,7 @@ export function PageHead({ title, sub, children, tone = 'blue', icon: Icon, stat
         {children && <div className="flex w-full flex-wrap gap-2 animate-fadeUp [animation-delay:.1s] sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">{children}</div>}
       </div>
       {stats && (
-        <div className="stagger relative mt-5 grid grid-cols-3 gap-2 sm:flex sm:gap-3">
+        <div className={`stagger relative mt-5 grid gap-2 sm:flex sm:gap-3 ${stats.length === 4 ? 'grid-cols-2' : 'grid-cols-3'}`}>
           {stats.map(([l, v]) => (
             <div key={l} className="min-w-0 rounded-2xl bg-white/15 px-2.5 py-2.5 ring-1 ring-white/20 backdrop-blur transition hover:bg-white/25 sm:px-4">
               <p className="truncate text-[11px] font-medium text-white/75 sm:text-xs">{l}</p>
