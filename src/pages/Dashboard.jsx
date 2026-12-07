@@ -40,10 +40,11 @@ export default function Dashboard() {
   const due = open.slice().sort((a, b) => a.dueDate - b.dueDate).slice(0, 5)
   const greet = new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'
 
+  const big = (n) => (n >= 1e7 ? `${state.settings.currency} ${(n / 1e6).toFixed(2)}M` : money(n))
   const kpis = [
-    { label: 'Sales this month', num: thisMonth, fmt: money, icon: Wallet, grad: 'from-brand-500 via-indigo-500 to-violet-600', change },
+    { label: 'Sales this month', num: thisMonth, fmt: big, icon: Wallet, grad: 'from-brand-500 via-indigo-500 to-violet-600', change },
     { label: 'Open orders', num: open.length, sub: `${open.filter((o) => o.dueDate < now + 3 * DAY).length} due in 3 days`, icon: ClipboardList, grad: 'from-fuchsia-500 via-pink-500 to-rose-500', to: '/orders' },
-    { label: 'Inventory value', num: stockValue, fmt: money, sub: `${materials.length} materials · ${products.length} products`, icon: Factory, grad: 'from-emerald-500 via-teal-500 to-cyan-500', to: '/inventory' },
+    { label: 'Inventory value', num: stockValue, fmt: big, sub: `${materials.length} materials · ${products.length} products`, icon: Factory, grad: 'from-emerald-500 via-teal-500 to-cyan-500', to: '/inventory' },
     { label: 'Low stock items', num: lowM.length + lowP.length, sub: lowM.length + lowP.length ? 'Needs reordering' : 'All healthy', icon: AlertTriangle, grad: 'from-amber-400 via-orange-500 to-red-500', to: '/inventory' },
   ]
 

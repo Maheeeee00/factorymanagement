@@ -158,7 +158,7 @@ const DICT = {
   kg: 'کلو', pcs: 'عدد', bags: 'بوریاں', spools: 'ریل', L: 'لیٹر', tons: 'ٹن', rolls: 'رول',
   'Wheat (gandum)': 'گندم', 'Bag stitching thread': 'بوری سلائی دھاگہ', 'Diesel (generator)': 'ڈیزل (جنریٹر)',
   'Silo 1 & 2': 'سائلو 1 اور 2', 'Bag store A': 'بوری اسٹور A', 'Bag store B': 'بوری اسٹور B', 'Packing hall': 'پیکنگ ہال', 'Fuel tank': 'فیول ٹینک',
-  'Golden Harvest Flour Mills': 'گولڈن ہارویسٹ فلور ملز', 'Industrial Estate, Lahore': 'انڈسٹریل اسٹیٹ، لاہور',
+  'Khanbabs Traders': 'خان بابز ٹریڈرز', 'Industrial Estate, Lahore': 'انڈسٹریل اسٹیٹ، لاہور',
   Lahore: 'لاہور', Faisalabad: 'فیصل آباد', Gujranwala: 'گوجرانوالہ', Sheikhupura: 'شیخوپورہ', Kasur: 'قصور', Okara: 'اوکاڑہ',
 }
 

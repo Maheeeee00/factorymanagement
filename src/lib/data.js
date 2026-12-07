@@ -1,11 +1,11 @@
 // Demo seed data for Factora. Everything can be edited in the app (Settings → Reset restores this).
 
 export const DEFAULT_SETTINGS = {
-  companyName: 'Golden Harvest Flour Mills',
+  companyName: 'Khanbabs Traders',
   tagline: 'Atta · Maida · Fine · Chokar',
   address: 'Industrial Estate, Lahore',
   phone: '+92 300 0000000',
-  email: 'info@goldenharvest.example',
+  email: 'info@khanbabstraders.example',
   currency: 'Rs',
   taxRate: 0,
   lowStockAlerts: true,
