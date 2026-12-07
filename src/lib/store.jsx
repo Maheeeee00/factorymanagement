@@ -38,7 +38,7 @@ function load() {
     if (raw) {
       // fill in anything added in newer versions (e.g. payroll) without losing saved data
       const saved = JSON.parse(raw)
-      if (saved.settings?.companyName === 'Golden Harvest Flour Mills') saved.settings = { ...saved.settings, companyName: DEFAULT_SETTINGS.companyName, email: DEFAULT_SETTINGS.email }
+      if (['Golden Harvest Flour Mills', 'Khanbabs Traders'].includes(saved.settings?.companyName)) saved.settings = { ...saved.settings, companyName: DEFAULT_SETTINGS.companyName, email: DEFAULT_SETTINGS.email }
       const fresh = initialState()
       return { ...fresh, ...saved, settings: { ...fresh.settings, ...saved.settings } }
     }
