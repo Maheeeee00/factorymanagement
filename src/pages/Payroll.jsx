@@ -305,7 +305,7 @@ function Employees() {
             <div className={`relative h-16 bg-gradient-to-r ${DEPT_COLOR[e.department] || 'from-slate-500 to-slate-700'}`}>
               <span className="absolute end-3 top-3 chip bg-white/25 text-white backdrop-blur">{e.department}</span>
             </div>
-            <div className="-mt-8 px-4 pb-4">
+            <div className="relative z-10 -mt-8 px-4 pb-4">
               <span className={`grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br text-xl font-extrabold text-white shadow-xl ring-4 ring-white ${DEPT_COLOR[e.department] || 'from-slate-500 to-slate-700'}`}>{initials(e.name)}</span>
               <p className="mt-2 text-lg font-bold text-ink-900">{e.name}</p>
               <p className="text-sm text-slate-500">{e.designation} · {e.code}</p>
